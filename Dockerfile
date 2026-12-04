@@ -1,0 +1,108 @@
+FROM ubuntu:26.04
+
+# Use the Emscripten SDK version matching your target Qt 6 version
+# Qt 6.12.0     emsdk 5.0.5
+# Qt 6.11.0     emsdk 4.0.7
+# Qt 6.9        emsdk 3.1.70
+# Qt 6.8 (LTS)  emsdk 3.1.56
+# Qt 6.7        emsdk 3.1.50
+# Qt 6.6        emsdk 3.1.37
+# Qt 6.5 (LTS)  emsdk 3.1.25
+# Qt 6.4        emsdk 3.1.14
+# Qt 6.3        emsdk 3.0.0
+# Qt 6.2 (LTS)  emsdk 2.0.14
+
+## Build the container by e.g.:
+# docker build --build-arg QT_MAJOR=6  --build-arg QT_MINOR=12 --build-arg QT_PATCH=1  --build-arg EMSDK_VERSION=5.0.5  -t qt-wasm-build:6.12.1 .
+
+ARG EMSDK_VERSION=4.0.7
+
+ARG QT_MAJOR=6
+ARG QT_MINOR=11
+ARG QT_PATCH=0
+
+#make variable available at runtime
+ENV QT_MAJOR=${QT_MAJOR}
+ENV QT_MINOR=${QT_MINOR}
+ENV QT_PATCH=${QT_PATCH}
+ARG QT_VERSION=${QT_MAJOR}.${QT_MINOR}.${QT_PATCH}
+ENV QT_VERSION=${QT_VERSION}
+
+ARG QT_PATH=/opt/Qt
+#make variable available at runtime
+ENV QT_PATH=${QT_PATH}
+
+# Install essential system tools and Qt 6 dependencies
+# To compile Qt we need some libraries for OpenGL (We prepare GL and GlES version.)
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    build-essential \
+    git \
+    python3 \
+    libglib2.0-0 \
+    cmake \
+    ninja-build \
+    wget \
+    libgl1-mesa-dev libglu1-mesa-dev mesa-common-dev libgles2-mesa-dev libegl1-mesa-dev && \
+    apt-get install -y --reinstall ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN echo "Install EMSDK version ${EMSDK_VERSION}"
+
+RUN cd / && \
+    git clone https://github.com/emscripten-core/emsdk.git && \
+    cd emsdk && \
+    ./emsdk install ${EMSDK_VERSION} && \
+    ./emsdk activate ${EMSDK_VERSION} && \
+    echo 'source "/emsdk/emsdk_env.sh"' >> ~/.bashrc && \
+    . /emsdk/emsdk_env.sh && \
+    emcc -v    
+
+ENV EMSDK=/emsdk
+ENV PATH="/emsdk:/emsdk/upstream/emscripten:${PATH}"
+
+RUN echo "Install Qt ${QT_MAJOR}.${QT_MINOR}.${QT_PATCH} = ${QT_VERSION}"
+
+# Get the QT sourcecode
+RUN mkdir --parents /opt/install_Qt && \
+    cd /opt/install_Qt && \
+    wget https://download.qt.io/archive/qt/${QT_MAJOR}.${QT_MINOR}/${QT_VERSION}/single/qt-everywhere-src-${QT_VERSION}.tar.xz && \
+    tar -xvf qt-everywhere-src-${QT_VERSION}.tar.xz && \
+    ls -l
+# Creates the dir /opt/install_Qt/qt-everywhere-src-6.11.0
+
+#Because cross-compiling requires host executables, compile a minimal desktop build of the exact same Qt version first
+RUN mkdir --parents /opt/install_Qt/build-host && \
+    cd /opt/install_Qt/build-host && \
+    /opt/install_Qt/qt-everywhere-src-${QT_VERSION}/configure \
+      -prefix ${QT_PATH}/qt-host     \
+      -nomake examples               \
+      -nomake tests &&               \
+    cmake --build . --parallel &&    \
+    cmake --install .
+
+#
+# For multithreadded add the option -feature-thread to the configure step
+#TODO: (Because -prefix was set to ${QT_PATH}/qt-host in the configure step, you do not need to run cmake --install afterward—the compiled Wasm toolchain and qt-cmake wrapper will be ready inside {QT_PATH}/qt-wasm/qtbase/bin/.)
+    
+RUN mkdir --parents /opt/install_Qt/build-wasm && \
+    cd /opt/install_Qt/build-wasm && \
+    /opt/install_Qt/qt-everywhere-src-${QT_VERSION}/configure \
+      -qt-host-path ${QT_PATH}/qt-host \
+      -platform wasm-emscripten        \
+      -prefix ${QT_PATH}/qt-wasm       \
+      -submodules qtbase,qtdeclarative,qtsvg,qtimageformats,qtwebsockets,qtlanguageserver,qtshadertools \
+      -nomake examples                 \
+      -nomake tests &&                 \
+    cmake --build . --parallel --target qtbase qtdeclarative qtsvg qtimageformats qtwebsockets qtlanguageserver qtshadertools && \
+    cmake --install . && \
+    ls -l ${QT_PATH}/qt-wasm
+    
+RUN rm -R /opt/install_Qt
+
+ENV Qt${QT_MAJOR}_DIR="/opt/Qt/qt-wasm/lib/cmake/Qt${QT_MAJOR}"
+
+WORKDIR ${QT_PATH}/qt-wasm
+
+# Build a project for WASM with:
+# ${QT_PATH}/qt-wasm/bin/qt-cmake -S . -B ./build && cmake --build ./build
