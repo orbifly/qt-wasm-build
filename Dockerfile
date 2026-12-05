@@ -14,12 +14,15 @@ FROM ubuntu:26.04
 
 ## Build the container by e.g.:
 # docker build --build-arg QT_MAJOR=6  --build-arg QT_MINOR=12 --build-arg QT_PATCH=1  --build-arg EMSDK_VERSION=5.0.5  -t qt-wasm-build:6.12.1 .
+# docker build --build-arg QT_MAJOR=6  --build-arg QT_MINOR=11 --build-arg QT_PATCH=2  --build-arg EMSDK_VERSION=4.0.7  --build-arg MULTI_THREADING="true"  -t qt-wasm-build:6.11.2_multithreading .
 
 ARG EMSDK_VERSION=4.0.7
 
 ARG QT_MAJOR=6
 ARG QT_MINOR=11
 ARG QT_PATCH=0
+
+ARG MULTI_THREADING="false"
 
 #make variable available at runtime
 ENV QT_MAJOR=${QT_MAJOR}
@@ -82,16 +85,18 @@ RUN mkdir --parents /opt/install_Qt/build-host && \
     cmake --install .
 
 #
-# For multithreadded add the option -feature-thread to the configure step
+# For multithreading add the option -feature-thread to the configure step
 #TODO: (Because -prefix was set to ${QT_PATH}/qt-host in the configure step, you do not need to run cmake --install afterward—the compiled Wasm toolchain and qt-cmake wrapper will be ready inside {QT_PATH}/qt-wasm/qtbase/bin/.)
     
 RUN mkdir --parents /opt/install_Qt/build-wasm && \
     cd /opt/install_Qt/build-wasm && \
+    THREAD_FLAG=$([ "$MULTI_THREADING" = "true" ] && echo "-feature-thread") && \
     /opt/install_Qt/qt-everywhere-src-${QT_VERSION}/configure \
       -qt-host-path ${QT_PATH}/qt-host \
       -platform wasm-emscripten        \
       -prefix ${QT_PATH}/qt-wasm       \
       -submodules qtbase,qtdeclarative,qtsvg,qtimageformats,qtwebsockets,qtlanguageserver,qtshadertools \
+      $THREAD_FLAG \
       -nomake examples                 \
       -nomake tests &&                 \
     cmake --build . --parallel --target qtbase qtdeclarative qtsvg qtimageformats qtwebsockets qtlanguageserver qtshadertools && \

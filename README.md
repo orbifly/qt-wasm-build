@@ -16,12 +16,26 @@ Specifically in this case of code for WebAssembly we can get a high security lev
 * Build artifact is used in a docker container (backend or wasm-frontend)
 * Frontend runs in the browser, wir the usual isolation from the system.
 
+### Contianer from the original sources
+This Dockerfile uses just a few sources to build the container image:
+
+* Ubuntu from Dockerhub as base image
+* Emsdk from github.com
+* Qt from qt.io
+
+There is no 
+When you trust this sources, you can trust this Dockerfile. (Build the container image by yourself so you don't have to trust me.)
+
 ## How to build the container for a specific Qt version
 Using Args in the Dockerfile it is possible to set the Qt version and emsdk version.
 
-For example use ***Qt 6.12.1*** with the corresponding ***emsdk 5.0.5*** and name the container as ***qt-wasm-build:6.12.1***
+For example use ***Qt 6.12.1*** with the corresponding ***emsdk 5.0.5*** and name the container image as ***qt-wasm-build:6.12.1***
 
 ```docker build --build-arg QT_MAJOR=6  --build-arg QT_MINOR=12 --build-arg QT_PATCH=1  --build-arg EMSDK_VERSION=5.0.5  -t qt-wasm-build:6.12.1 .```
+
+For example use ***Qt 6.11.2*** with the corresponding ***emsdk 4.0.7*** with enabled multithreading and name the container image as ***qt-wasm-build:6.11.2_multithreading***
+
+```docker build --build-arg QT_MAJOR=6  --build-arg QT_MINOR=11 --build-arg QT_PATCH=2  --build-arg EMSDK_VERSION=4.0.7  --build-arg MULTI_THREADING="true"  -t qt-wasm-build:6.11.2_multithreading .```
 
 ### Fitting versions
 There is a suggested emsdk version for each Qt version:
