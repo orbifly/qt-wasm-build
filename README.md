@@ -23,7 +23,6 @@ This Dockerfile uses just a few sources to build the container image:
 * Emsdk from github.com
 * Qt from qt.io
 
-There is no 
 When you trust this sources, you can trust this Dockerfile. (Build the container image by yourself so you don't have to trust me.)
 
 ## How to build the container for a specific Qt version
