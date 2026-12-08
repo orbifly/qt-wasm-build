@@ -79,18 +79,21 @@ RUN mkdir --parents /opt/install_Qt/build-host && \
     cd /opt/install_Qt/build-host && \
     /opt/install_Qt/qt-everywhere-src-${QT_VERSION}/configure \
       -prefix ${QT_PATH}/qt-host     \
+      -submodules qtbase             \
       -nomake examples               \
       -nomake tests &&               \
-    cmake --build . --parallel &&    \
+    cmake --build . --parallel 2 &&    \
     cmake --install .
 
 #
 # For multithreading add the option -feature-thread to the configure step
 #TODO: (Because -prefix was set to ${QT_PATH}/qt-host in the configure step, you do not need to run cmake --install afterward—the compiled Wasm toolchain and qt-cmake wrapper will be ready inside {QT_PATH}/qt-wasm/qtbase/bin/.)
     
-RUN mkdir --parents /opt/install_Qt/build-wasm && \
+RUN set -ex && \
+    mkdir --parents /opt/install_Qt/build-wasm && \
     cd /opt/install_Qt/build-wasm && \
-    THREAD_FLAG=$([ "$MULTI_THREADING" = "true" ] && echo "-feature-thread") && \
+    . /emsdk/emsdk_env.sh && \
+    THREAD_FLAG=$(if [ "$MULTI_THREADING" = "true" ]; then echo "-feature-thread"; else echo ""; fi) && \
     /opt/install_Qt/qt-everywhere-src-${QT_VERSION}/configure \
       -qt-host-path ${QT_PATH}/qt-host \
       -platform wasm-emscripten        \
@@ -99,7 +102,7 @@ RUN mkdir --parents /opt/install_Qt/build-wasm && \
       $THREAD_FLAG \
       -nomake examples                 \
       -nomake tests &&                 \
-    cmake --build . --parallel --target qtbase qtdeclarative qtsvg qtimageformats qtwebsockets qtlanguageserver qtshadertools && \
+    cmake --build . --parallel 2 --target qtbase qtdeclarative qtsvg qtimageformats qtwebsockets qtlanguageserver qtshadertools && \
     cmake --install . && \
     ls -l ${QT_PATH}/qt-wasm
     
