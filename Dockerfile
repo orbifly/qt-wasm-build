@@ -79,7 +79,6 @@ RUN mkdir --parents /opt/install_Qt/build-host && \
     cd /opt/install_Qt/build-host && \
     /opt/install_Qt/qt-everywhere-src-${QT_VERSION}/configure \
       -prefix ${QT_PATH}/qt-host     \
-      -submodules qtbase             \
       -nomake examples               \
       -nomake tests &&               \
     cmake --build . --parallel 2 &&    \
