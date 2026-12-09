@@ -8,6 +8,7 @@ on:
 env:
   #REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
+  REPO_NAME: ${{ github.event.repository.name }}
 
 jobs:
   build:
@@ -59,7 +60,7 @@ jobs:
           push: true
           # Mehrere Tags per Komma trennen oder dynamisch zusammensetzen
           tags: |
-            ${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }}:${{ matrix.tag }}
+            ${{ secrets.DOCKER_USERNAME }}/${{ env.REPO_NAME }}:${{ matrix.tag }}
           # Handover ARGs to Dockerfile
           build-args: |
             ARG EMSDK_VERSION=${{ matrix.emsdk_version }}
