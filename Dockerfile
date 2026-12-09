@@ -1,16 +1,16 @@
 FROM ubuntu:26.04
 
 # Use the Emscripten SDK version matching your target Qt 6 version
-# Qt 6.12.0     emsdk 5.0.5
-# Qt 6.11.0     emsdk 4.0.7
-# Qt 6.9        emsdk 3.1.70
-# Qt 6.8 (LTS)  emsdk 3.1.56
-# Qt 6.7        emsdk 3.1.50
-# Qt 6.6        emsdk 3.1.37
-# Qt 6.5 (LTS)  emsdk 3.1.25
-# Qt 6.4        emsdk 3.1.14
-# Qt 6.3        emsdk 3.0.0
-# Qt 6.2 (LTS)  emsdk 2.0.14
+# Qt 6.12.0       emsdk 5.0.5
+# Qt 6.11.0       emsdk 4.0.7
+# Qt 6.9.3        emsdk 3.1.70
+# Qt 6.8.5 (LTS)  emsdk 3.1.56
+# Qt 6.7.3        emsdk 3.1.50
+# Qt 6.6.2        emsdk 3.1.37
+# Qt 6.5.11 (LTS) emsdk 3.1.25
+# Qt 6.4.3        emsdk 3.1.14
+# Qt 6.3.2        emsdk 3.0.0
+# Qt 6.2.13 (LTS) emsdk 2.0.14
 
 ## Build the container by e.g.:
 # docker build --build-arg QT_MAJOR=6  --build-arg QT_MINOR=12 --build-arg QT_PATCH=1  --build-arg EMSDK_VERSION=5.0.5  -t qt-wasm-build:6.12.1 .

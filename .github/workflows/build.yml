@@ -21,6 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
+        #current version
           - emsdk_version: "5.0.5"
             qt_major: "6"
             qt_minor: "12"
@@ -33,12 +34,25 @@ jobs:
             qt_patch: "0"
             multi_threading: "true"
             tag: "6.12.0_multithreading"
-          - emsdk_version: "4.0.7"
+        #LTS versions
+          - emsdk_version: "3.1.56"
             qt_major: "6"
-            qt_minor: "11"
-            qt_patch: "2"
+            qt_minor: "8"
+            qt_patch: "5"
             multi_threading: "false"
-            tag: "6.11.2"
+            tag: "6.8.5"
+          - emsdk_version: "3.1.56"
+            qt_major: "6"
+            qt_minor: "8"
+            qt_patch: "5"
+            multi_threading: "true"
+            tag: "6.8.5_multithreading"
+          - emsdk_version: "3.1.25"
+            qt_major: "6"
+            qt_minor: "5"
+            qt_patch: "11"
+            multi_threading: "false"
+            tag: "6.5.11"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -58,7 +72,7 @@ jobs:
         with:
           context: .
           push: true
-          # Mehrere Tags per Komma trennen oder dynamisch zusammensetzen
+          # Add multiple tags separated by comma
           tags: |
             ${{ secrets.DOCKER_USERNAME }}/${{ env.REPO_NAME }}:${{ matrix.tag }}
           # Handover ARGs to Dockerfile
