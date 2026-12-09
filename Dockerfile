@@ -1,8 +1,8 @@
 FROM ubuntu:26.04
 
 # Use the Emscripten SDK version matching your target Qt 6 version
-# Qt 6.12.0       emsdk 5.0.5
-# Qt 6.11.0       emsdk 4.0.7
+# Qt 6.12.1       emsdk 5.0.5
+# Qt 6.11.3       emsdk 4.0.7
 # Qt 6.9.3        emsdk 3.1.70
 # Qt 6.8.5 (LTS)  emsdk 3.1.56
 # Qt 6.7.3        emsdk 3.1.50
