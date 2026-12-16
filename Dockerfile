@@ -108,8 +108,9 @@ RUN set -ex && \
     cmake --build . --parallel 2 --target qtbase qtdeclarative qtsvg qtimageformats qtwebsockets qtlanguageserver qtshadertools && \
     cmake --install . && \
     ls -l ${QT_PATH}/qt-wasm
-    
-RUN rm -R /opt/install_Qt
+
+#Important to delete Emscripten cache, otherwise normal users can't write there.
+RUN rm -R /opt/install_Qt; rm -R /tmp/emscripten_cache
 
 ENV PATH="${QT_PATH}/qt-wasm/bin:/${QT_PATH}/qt-wasm:${PATH}"
 ENV Qt${QT_MAJOR}_DIR="${QT_PATH}/qt-wasm/lib/cmake/Qt${QT_MAJOR}"
