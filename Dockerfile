@@ -65,6 +65,8 @@ RUN cd / && \
 ENV ENV=/etc/shinit
 ENV EMSDK=/emsdk
 ENV PATH="/emsdk:/emsdk/upstream/emscripten:${PATH}"
+#Set a cache path what local users can write after the container image is built
+ENV EM_CACHE=/tmp/emscripten_cache
 
 RUN echo "Install Qt ${QT_MAJOR}.${QT_MINOR}.${QT_PATCH} = ${QT_VERSION}"
 
