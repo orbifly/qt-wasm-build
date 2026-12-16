@@ -112,7 +112,7 @@ RUN set -ex && \
 #Important to delete Emscripten cache, otherwise normal users can't write there.
 RUN rm -R /opt/install_Qt; rm -R /tmp/emscripten_cache
 
-ENV PATH="${QT_PATH}/qt-wasm/bin:/${QT_PATH}/qt-wasm:${PATH}"
+ENV PATH="${QT_PATH}/qt-wasm/bin:${QT_PATH}/qt-wasm:${PATH}"
 ENV Qt${QT_MAJOR}_DIR="${QT_PATH}/qt-wasm/lib/cmake/Qt${QT_MAJOR}"
 
 WORKDIR ${QT_PATH}/qt-wasm
