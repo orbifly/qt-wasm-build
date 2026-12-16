@@ -26,33 +26,29 @@ jobs:
             qt_major: "6"
             qt_minor: "12"
             qt_patch: "1"
-            multi_threading: "false"
-            tag: "6.12.1"
+            multi_threading: false
+            latest: true
           - emsdk_version: "5.0.5"
             qt_major: "6"
             qt_minor: "12"
             qt_patch: "1"
-            multi_threading: "true"
-            tag: "6.12.1_multithreading"
+            multi_threading: true
         #LTS versions
           - emsdk_version: "3.1.56"
             qt_major: "6"
             qt_minor: "8"
             qt_patch: "5"
-            multi_threading: "false"
-            tag: "6.8.5"
+            multi_threading: false
           - emsdk_version: "3.1.56"
             qt_major: "6"
             qt_minor: "8"
             qt_patch: "5"
-            multi_threading: "true"
-            tag: "6.8.5_multithreading"
+            multi_threading: true
           - emsdk_version: "3.1.25"
             qt_major: "6"
             qt_minor: "5"
             qt_patch: "11"
-            multi_threading: "false"
-            tag: "6.5.11"
+            multi_threading: false
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -74,13 +70,14 @@ jobs:
           push: true
           # Add multiple tags separated by comma
           tags: |
-            ${{ secrets.DOCKER_USERNAME }}/${{ env.REPO_NAME }}:${{ matrix.tag }}
+            ${{ secrets.DOCKER_USERNAME }}/${{ env.REPO_NAME }}:${{ matrix.qt_major }}.${{ matrix.qt_minor }}.${{ matrix.qt_patch }}${{ matrix.multi_threading && '_multithreading' || '' }}
+            ${{ matrix.latest && format('{0}/{1}:latest', secrets.DOCKER_USERNAME, env.REPO_NAME) || '' }}
           # Handover ARGs to Dockerfile
           build-args: |
-            ARG EMSDK_VERSION=${{ matrix.emsdk_version }}
-            ARG QT_MAJOR=${{ matrix.qt_major }}
-            ARG QT_MINOR=${{ matrix.qt_minor }}
-            ARG QT_PATCH=${{ matrix.qt_patch }}
-            ARG MULTI_THREADING=${{ matrix.multi_threading }}
+            EMSDK_VERSION=${{ matrix.emsdk_version }}
+            QT_MAJOR=${{ matrix.qt_major }}
+            QT_MINOR=${{ matrix.qt_minor }}
+            QT_PATCH=${{ matrix.qt_patch }}
+            MULTI_THREADING=${{ matrix.multi_threading }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
