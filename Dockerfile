@@ -58,9 +58,11 @@ RUN cd / && \
     ./emsdk install ${EMSDK_VERSION} && \
     ./emsdk activate ${EMSDK_VERSION} && \
     echo 'source "/emsdk/emsdk_env.sh"' >> ~/.bashrc && \
+    echo '. /emsdk/emsdk_env.sh > /dev/null 2>&1' > /etc/shinit && \
     . /emsdk/emsdk_env.sh && \
-    emcc -v    
+    emcc -v
 
+ENV ENV=/etc/shinit
 ENV EMSDK=/emsdk
 ENV PATH="/emsdk:/emsdk/upstream/emscripten:${PATH}"
 
@@ -107,7 +109,8 @@ RUN set -ex && \
     
 RUN rm -R /opt/install_Qt
 
-ENV Qt${QT_MAJOR}_DIR="/opt/Qt/qt-wasm/lib/cmake/Qt${QT_MAJOR}"
+ENV PATH="${QT_PATH}/qt-wasm/bin:/${QT_PATH}/qt-wasm:${PATH}"
+ENV Qt${QT_MAJOR}_DIR="${QT_PATH}/qt-wasm/lib/cmake/Qt${QT_MAJOR}"
 
 WORKDIR ${QT_PATH}/qt-wasm
 
