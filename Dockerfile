@@ -73,7 +73,10 @@ RUN echo "Install Qt ${QT_MAJOR}.${QT_MINOR}.${QT_PATCH} = ${QT_VERSION}"
 # Get the QT sourcecode
 RUN mkdir --parents /opt/install_Qt && \
     cd /opt/install_Qt && \
-    wget https://download.qt.io/archive/qt/${QT_MAJOR}.${QT_MINOR}/${QT_VERSION}/single/qt-everywhere-src-${QT_VERSION}.tar.xz && \
+    ( \
+      wget -O /opt/install_Qt/qt-everywhere-src-${QT_VERSION}.tar.xz  https://download.qt.io/archive/qt/${QT_MAJOR}.${QT_MINOR}/${QT_VERSION}/single/qt-everywhere-src-${QT_VERSION}.tar.xz || \
+      wget -O /opt/install_Qt/qt-everywhere-src-${QT_VERSION}.tar.xz  https://download.qt.io/archive/qt/${QT_MAJOR}.${QT_MINOR}/${QT_VERSION}/single/qt-everywhere-opensource-src-${QT_VERSION}.tar.xz \
+    ) && \
     tar -xvf qt-everywhere-src-${QT_VERSION}.tar.xz && \
     ls -l
 # Creates the dir /opt/install_Qt/qt-everywhere-src-6.11.0
